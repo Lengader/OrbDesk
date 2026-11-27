@@ -8,7 +8,7 @@ const root = path.join(__dirname, "..");
 const engine = fs.readFileSync(path.join(root, "src", "engine.js"), "utf8");
 
 test("application scripts parse", () => {
-  for (const file of ["src/main.cjs", "src/preload.cjs", "src/engine.js", "src/ui/app.js", "scripts/build.js"]) {
+  for (const file of ["src/main.cjs", "src/preload.cjs", "src/engine.js", "src/ui/app.js", "src/ui/i18n.js", "scripts/build.js"]) {
     execFileSync(process.execPath, ["--check", path.join(root, file)]);
   }
 });

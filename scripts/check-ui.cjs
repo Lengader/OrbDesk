@@ -1,49 +1,88 @@
 const { app } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
-app.setPath("userData", path.join(app.getPath("temp"), "orbdesk-ui-check-0.1.0"));
-const timer = setTimeout(() => { console.error("UI check timed out"); app.exit(1); }, 20000);
+app.setPath("userData", path.join(app.getPath("temp"), `orbdesk-ui-check-${process.pid}-${Date.now()}`));
+const timer = setTimeout(() => { console.error("UI check timed out"); app.exit(1); }, 30000);
 app.on("browser-window-created", (_event, window) => {
   const errors = [];
-  window.webContents.on("console-message", (_event, details) => {
-    if (details.level === "error") errors.push(details.message);
+  window.webContents.on("console-message", event => {
+    if (event.level === "error") errors.push(event.message);
   });
   window.webContents.once("did-finish-load", async () => {
     try {
-      const state = await window.webContents.executeJavaScript(`(async () => {
+      const result = await window.webContents.executeJavaScript(`(async () => {
         const snapshot = await window.desk.snapshot();
-        const errors = [];
-        if (snapshot.version !== "0.1.0") errors.push("version");
-        if (typeof require !== "undefined") errors.push("Node exposed");
-        if (document.getElementById("start").disabled) errors.push("start disabled");
+        const check = (condition, message) => { if (!condition) throw new Error(message); };
+        const language = value => {
+          const select = document.getElementById("language-select");
+          select.value = value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        check(snapshot.version === "0.1.1", "Version");
+        check(typeof require === "undefined", "Node isolation");
+        check(document.documentElement.lang === "en", "English by default");
+        check(document.getElementById("start").textContent.includes("Start"), "English start control");
+        check(document.getElementById("settings").getAttribute("aria-label") === "Settings", "English accessible labels");
+        document.getElementById("settings").click();
+        check(document.getElementById("settings-dialog").open, "Settings dialog");
+        language("ru");
+        check(document.documentElement.lang === "ru", "Russian selected");
+        check(localStorage.getItem("orbdesk.language") === "ru", "Language persisted");
+        check(document.getElementById("start").textContent.includes("Начать"), "Russian controls");
+        document.getElementById("close-settings").click();
+        language("en");
         document.getElementById("help").click();
-        if (!document.getElementById("help-dialog").open) errors.push("help dialog");
+        check(document.getElementById("help-dialog").open, "Help dialog");
+        check(document.getElementById("close-help").textContent === "Got it", "English help");
         document.getElementById("close-help").click();
         document.querySelector('[data-panel="journal"]').click();
-        if (document.getElementById("journal").hidden) errors.push("journal navigation");
+        check(!document.getElementById("journal").hidden, "Journal navigation");
         document.querySelector('[data-panel="overview"]').click();
-        render({ ...snapshot.view, phase: "error", error: "Диагностическая ошибка модулей" });
-        if (document.getElementById("current").textContent !== "Не удалось запустить") errors.push("error heading");
-        if (document.getElementById("hint").textContent !== "Диагностическая ошибка модулей") errors.push("error details");
-        if (document.getElementById("hint").getAttribute("role") !== "alert") errors.push("error alert");
+        render({ ...snapshot.view, phase: "error", error: "Настольный Discord не найден." });
+        check(document.getElementById("current").textContent === "Could not start", "English error heading");
+        check(document.getElementById("hint").textContent === "Discord desktop app was not found.", "English error details");
+        check(document.getElementById("hint").getAttribute("role") === "alert", "Error accessibility");
         render({ ...snapshot.view, phase: "connecting", detail: "Ожидаю входа в аккаунт Discord." });
-        if (document.getElementById("hint").textContent !== "Ожидаю входа в аккаунт Discord.") errors.push("waiting detail");
-        if (!document.getElementById("start").disabled || document.getElementById("stop").disabled) errors.push("connecting controls");
-        appendLog({ time: Date.now(), level: "info", message: "Проверка подключения" });
-        appendLog({ time: Date.now(), level: "error", message: "Проверка ошибки" });
+        check(document.getElementById("hint").textContent === "Waiting for you to sign in to Discord.", "Translated waiting detail");
+        check(document.getElementById("start").disabled && !document.getElementById("stop").disabled, "Connecting controls");
+        render({ ...snapshot.view, phase: "running", current: "Sample Quest", seconds: 7, target: 30, quests: [{ name: "Sample Quest", type: "WATCH_VIDEO", state: "Ожидает" }] });
+        check(document.getElementById("hint").textContent === "7 of 30 seconds of confirmed progress", "Translated numeric progress");
+        check(document.querySelector(".quest > span").textContent === "Waiting", "English queue state");
+        appendLog({ time: Date.now(), level: "info", message: "Принимаю Sample Quest" });
+        appendLog({ time: Date.now(), level: "error", message: "Sample Quest — Модуль трансляций недоступен." });
+        check(document.getElementById("logs").textContent.includes("Accepting Sample Quest"), "Translated templated log");
+        check(document.getElementById("logs").textContent.includes("The streaming module is unavailable."), "Translated nested error");
+        language("ru");
+        check(document.getElementById("logs").textContent.includes("Принимаю Sample Quest"), "Existing logs change language");
+        check(document.getElementById("current").textContent === "Sample Quest", "Quest retained after language change");
         document.querySelector('[data-filter="important"]').click();
-        if (document.querySelectorAll("#logs .log-line").length !== 1) errors.push("log filtering");
+        check(document.querySelectorAll("#logs .log-line").length === 1, "Log filter");
         document.getElementById("clear").click();
         document.querySelector('[data-filter="all"]').click();
         render(snapshot.view);
-        return { title: document.title, version: snapshot.version, phase: snapshot.view.phase, errors };
+        return { version: snapshot.version, language: document.documentElement.lang };
       })()`);
-      if (state.errors.length || errors.length) throw new Error(JSON.stringify({ state, errors }));
       window.show();
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      const image = await window.webContents.capturePage();
-      fs.writeFileSync(path.join(__dirname, "..", "dist", "OrbDesk-0.1.0-preview.png"), image.toPNG());
-      console.log("UI_CHECK_PASSED", JSON.stringify(state));
+      const docs = path.join(__dirname, "..", "docs");
+      fs.mkdirSync(docs, { recursive: true });
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      fs.writeFileSync(path.join(docs, "preview.ru.png"), (await window.webContents.capturePage()).toPNG());
+      const loaded = new Promise(resolve => window.webContents.once("did-finish-load", resolve));
+      window.webContents.reload();
+      await loaded;
+      await window.webContents.executeJavaScript(`(() => {
+        if (document.documentElement.lang !== "ru") throw new Error("Language was not restored after reload");
+        const select = document.getElementById("language-select");
+        select.value = "en"; select.dispatchEvent(new Event("change"));
+        if (document.getElementById("current").textContent !== "Ready to start") throw new Error("English idle view");
+      })()`);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      fs.writeFileSync(path.join(docs, "preview.png"), (await window.webContents.capturePage()).toPNG());
+      await window.webContents.executeJavaScript('document.getElementById("settings").click()');
+      await new Promise(resolve => setTimeout(resolve, 300));
+      fs.writeFileSync(path.join(docs, "settings.png"), (await window.webContents.capturePage()).toPNG());
+      if (errors.length) throw new Error(JSON.stringify(errors));
+      console.log("UI_CHECK_PASSED", JSON.stringify({ ...result, persistedAfterReload: true, screenshots: ["preview.png", "preview.ru.png", "settings.png"] }));
       clearTimeout(timer);
       app.exit(0);
     } catch (error) { console.error(error); clearTimeout(timer); app.exit(1); }

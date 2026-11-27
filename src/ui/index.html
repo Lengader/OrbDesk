@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,7 @@
 <body>
   <header class="titlebar">
     <div class="brand"><span class="orb-mark" aria-hidden="true"></span><b>OrbDesk</b><span id="version" class="version"></span></div>
-    <div class="window-actions"><button id="help" aria-label="Справка" title="Как подключиться">?</button><button id="minimize" aria-label="Свернуть">−</button><button id="close-window" aria-label="Закрыть">×</button></div>
+    <div class="window-actions"><button id="settings" aria-label="Настройки" title="Настройки">⚙</button><button id="help" aria-label="Справка" title="Как подключиться">?</button><button id="minimize" aria-label="Свернуть">−</button><button id="close-window" aria-label="Закрыть">×</button></div>
   </header>
   <main>
     <div class="page-header"><div><h1 id="heading">Квесты Discord</h1><p>Всё для текущего сеанса — в одном окне.</p></div><div class="connection"><span id="connection-dot"></span><span id="state">Готов к подключению</span></div></div>
@@ -30,6 +30,8 @@
     <section id="journal" class="panel" hidden><div class="journal-toolbar"><div class="filters" aria-label="Фильтр событий"><button data-filter="all" class="filter active">Все события</button><button data-filter="important" class="filter">Предупреждения и ошибки</button></div><div class="log-actions"><button id="copy-logs">Копировать</button><button id="clear">Очистить</button></div></div><div id="logs" role="log" aria-label="Журнал событий"><p class="empty">Событий пока нет.</p></div></section>
   </main>
   <dialog id="help-dialog"><p class="section-label">Справка</p><h2>Подключение к Discord</h2><p>Открой настольный Discord и войди в аккаунт. Нажми «Начать».</p><p>При необходимости клиент перезапустится с локальным отладочным портом. Приложение автоматически дождётся загрузки и входа в аккаунт. Повторное нажатие не требуется.</p><p>Оставь OrbDesk открытым во время работы. «Остановить» завершает сеанс. Для квестов с трансляцией может понадобиться реальный показ экрана. CAPTCHA выполняется в Discord вручную.</p><button id="close-help" class="primary">Понятно</button></dialog>
+  <dialog id="settings-dialog"><p class="section-label">Настройки</p><h2>Язык интерфейса</h2><label for="language-select">Язык</label><select id="language-select"><option value="en">English</option><option value="ru">Русский</option></select><p>Язык сохраняется автоматически. Перезапуск не требуется.</p><button id="close-settings" class="primary">Готово</button></dialog>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
