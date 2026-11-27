@@ -2,39 +2,43 @@
 
 # OrbDesk
 
-**Квесты Discord в одном окне**
+**Discord Quests in one window**
 
-Настольное приложение для Windows с автоматической очередью, прогрессом и журналом событий.
+A Windows desktop app with an automatic quest queue, progress tracking and an event journal.
 
-[Скачать для Windows](https://github.com/Lengader/OrbDesk/releases/latest) · [Все релизы](https://github.com/Lengader/OrbDesk/releases) · [Сообщить об ошибке](https://github.com/Lengader/OrbDesk/issues)
+[Download for Windows](https://github.com/Lengader/OrbDesk/releases/latest) · [All releases](https://github.com/Lengader/OrbDesk/releases) · [Report an issue](https://github.com/Lengader/OrbDesk/issues)
+
+[![Русский](https://img.shields.io/badge/Language-Русский-ac8cff?style=for-the-badge)](README.ru.md)
 
 ![OrbDesk](docs/preview.png)
 
 </div>
 
-## Возможности
+## Features
 
-- Автоматический поиск доступных квестов и обработка очереди.
-- Поддержка заданий на просмотр видео, игру, трансляцию и активность.
-- Получение доступных наград с подтверждением ответа Discord.
-- Прогресс текущего задания, счётчик наград и время сеанса.
-- Остановка, пропуск задания, журнал с фильтрами и копированием.
-- Ожидание загрузки Discord и входа в аккаунт без повторного нажатия кнопки.
+- Automatic discovery of available quests and queue processing.
+- Support for video, desktop play, streaming and activity tasks.
+- Reward claiming with confirmation from Discord.
+- Current task progress, reward count and session timer.
+- Stop and skip controls, plus a journal with filters and log copying.
+- Automatic waiting for Discord to load and sign in without clicking Start again.
 
-## Быстрый запуск
+## Quick start
 
-1. Скачай `OrbDesk-0.1.0-Windows-x64.zip` из [релиза](https://github.com/Lengader/OrbDesk/releases/latest).
-2. Распакуй архив полностью в отдельную папку.
-3. Открой настольный Discord и войди в аккаунт.
-4. Запусти `OrbDesk.exe` и нажми **Начать**.
+1. Download `OrbDesk-0.1.0-Windows-x64.zip` from the [latest release](https://github.com/Lengader/OrbDesk/releases/latest).
+2. Extract the entire archive into a separate folder.
+3. Open the Discord desktop app and sign in.
+4. Launch `OrbDesk.exe` and click **Начать** (Start).
 
-Если локальное подключение ещё не настроено, Discord перезапустится. OrbDesk дождётся загрузки клиента автоматически. Оставь приложение открытым до завершения сеанса.
+If the local connection is not ready, Discord will restart. OrbDesk automatically waits for the client to load. Keep the app open until your session is finished.
 
-Для некоторых заданий на трансляцию нужен реальный показ экрана. CAPTCHA выполняется вручную в Discord. Наличие заданий и выдачу наград определяет Discord. Изменения внутренних модулей клиента могут потребовать обновления OrbDesk.
+Some streaming tasks require a real screen share. Complete any CAPTCHA manually in Discord. Quest availability and reward delivery are controlled by Discord. Changes to the client's internal modules may require an OrbDesk update.
 
-## Сборка из исходников
+The app interface is currently in Russian.
 
-Понадобятся Windows x64, Node.js 22 или новее и npm.
+## Build from source
+
+You need Windows x64, Node.js 22 or newer, and npm.
 
 ```sh
 npm ci
@@ -42,10 +46,10 @@ npm test
 npm run build
 ```
 
-Готовая папка появится в `dist/OrbDesk-0.1.0`. Для запуска в режиме разработки используй `npm start`.
+The application folder will be created at `dist/OrbDesk-0.1.0`. Use `npm start` to run in development mode.
 
-Приложение использует Electron 45.5.0 и встроенный WebSocket Node.js. Подключение к клиенту идёт через локальный отладочный порт на `127.0.0.1`. Дополнительные сетевые библиотеки для работы не требуются.
+The app uses Electron 45.5.0 and Node.js's built-in WebSocket implementation. It connects to the client through a local debugging port on `127.0.0.1`. No additional networking libraries are required at runtime.
 
-## Обратная связь
+## Feedback
 
-В [Issues](https://github.com/Lengader/OrbDesk/issues) приложи версию OrbDesk, ветку Discord и текст ошибки из журнала. Не публикуй токены, личные сообщения и данные аккаунта.
+When opening an [issue](https://github.com/Lengader/OrbDesk/issues), include your OrbDesk version, Discord client channel and the error text from the journal. Do not post tokens, private messages or account details.

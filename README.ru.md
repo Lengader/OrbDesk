@@ -2,6 +2,8 @@
 
 # OrbDesk
 
+[![English](https://img.shields.io/badge/Language-English-ac8cff?style=for-the-badge)](README.md)
+
 **Квесты Discord в одном окне**
 
 Настольное приложение для Windows с автоматической очередью, прогрессом и журналом событий.
