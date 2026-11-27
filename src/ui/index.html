@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; frame-src 'none'">
+  <title>OrbDesk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand"><span class="orb-mark" aria-hidden="true"></span><b>OrbDesk</b><span id="version" class="version"></span></div>
+    <div class="window-actions"><button id="help" aria-label="Справка" title="Как подключиться">?</button><button id="minimize" aria-label="Свернуть">−</button><button id="close-window" aria-label="Закрыть">×</button></div>
+  </header>
+  <main>
+    <div class="page-header"><div><h1 id="heading">Квесты Discord</h1><p>Всё для текущего сеанса — в одном окне.</p></div><div class="connection"><span id="connection-dot"></span><span id="state">Готов к подключению</span></div></div>
+    <nav class="tabs" aria-label="Разделы"><button class="nav active" data-panel="overview">Обзор</button><button class="nav" data-panel="journal">Журнал</button></nav>
+    <section id="overview" class="panel">
+      <section class="hero">
+        <div class="hero-content"><p class="section-label" id="hero-label">Текущий квест</p><h2 id="current">Готов к запуску</h2><p id="hint">Нажми «Начать». При необходимости Discord перезапустится для подключения.</p><div class="actions"><button id="start" class="primary"><span aria-hidden="true">▶</span> Начать</button><button id="stop" disabled>Остановить</button><button id="skip" class="quiet" disabled>Пропустить <span aria-hidden="true">→</span></button></div></div>
+        <div class="progress-ring" id="progress-ring"><div class="ring-center"><strong id="percent">0%</strong><span id="ring-label">выполнено</span></div></div>
+        <progress id="progress" class="sr-only" max="100" value="0" aria-label="Прогресс квеста"></progress>
+      </section>
+      <div class="metrics"><div><span class="metric-icon" aria-hidden="true">◈</span><div><span>Квестов найдено</span><strong id="total">—</strong></div></div><div><span class="metric-icon rewards" aria-hidden="true">✦</span><div><span>Наград получено</span><strong id="done">0</strong></div></div><div><span class="metric-icon clock" aria-hidden="true">◷</span><div><span>Время сеанса</span><strong id="elapsed">00:00</strong></div></div></div>
+      <div class="lower-grid">
+        <section class="queue card"><div class="section-heading"><h2>Очередь квестов</h2><span id="queue-count">Не подключено</span></div><div id="quests"><div class="empty"><span class="empty-symbol" aria-hidden="true">◈</span><b>Квесты появятся после подключения</b><p>Доступные задания загрузятся из Discord.</p></div></div></section>
+        <section class="activity card"><div class="section-heading"><h2>Последние события</h2><button id="show-journal" class="text-button">Весь журнал ↗</button></div><div id="recent-logs"><div class="empty"><span class="empty-symbol" aria-hidden="true">≡</span><b>Ожидаю начало сеанса</b><p>Здесь будут подключение, прогресс и результаты.</p></div></div></section>
+      </div>
+    </section>
+    <section id="journal" class="panel" hidden><div class="journal-toolbar"><div class="filters" aria-label="Фильтр событий"><button data-filter="all" class="filter active">Все события</button><button data-filter="important" class="filter">Предупреждения и ошибки</button></div><div class="log-actions"><button id="copy-logs">Копировать</button><button id="clear">Очистить</button></div></div><div id="logs" role="log" aria-label="Журнал событий"><p class="empty">Событий пока нет.</p></div></section>
+  </main>
+  <dialog id="help-dialog"><p class="section-label">Справка</p><h2>Подключение к Discord</h2><p>Открой настольный Discord и войди в аккаунт. Нажми «Начать».</p><p>При необходимости клиент перезапустится с локальным отладочным портом. Приложение автоматически дождётся загрузки и входа в аккаунт. Повторное нажатие не требуется.</p><p>Оставь OrbDesk открытым во время работы. «Остановить» завершает сеанс. Для квестов с трансляцией может понадобиться реальный показ экрана. CAPTCHA выполняется в Discord вручную.</p><button id="close-help" class="primary">Понятно</button></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
