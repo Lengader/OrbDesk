@@ -1,6 +1,11 @@
 /* UI-only localization. Quest processing is independent of the selected language. */
 const OrbI18n = (() => {
   const english = {
+    "Автоматический поиск": "Automatic detection", "Выбрать Discord.exe": "Choose Discord.exe", "Автопоиск": "Use auto-detection",
+    "Если Discord установлен в другую папку, выбери его исполняемый файл.": "If Discord is installed elsewhere, select its executable file.",
+    "Выбранный Discord недоступен. Укажи файл заново в настройках или включи автоматический поиск.": "The selected Discord is unavailable. Choose it again in Settings or use auto-detection.",
+    "Останови сеанс перед изменением пути Discord.": "Stop the session before changing the Discord path.",
+    "Выбери Discord.exe, DiscordPTB.exe или DiscordCanary.exe.": "Select Discord.exe, DiscordPTB.exe or DiscordCanary.exe.",
     "Настройки": "Settings", "Язык интерфейса": "Interface language", "Язык": "Language",
     "Язык сохраняется автоматически. Перезапуск не требуется.": "Your language is saved automatically. No restart needed.", "Готово": "Done",
     "Справка": "Help", "Как подключиться": "How to connect", "Свернуть": "Minimize", "Закрыть": "Close",

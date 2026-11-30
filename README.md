@@ -20,7 +20,7 @@ A free Windows desktop app that accepts supported Discord Quests, processes the 
 
 ## The dashboard
 
-![OrbDesk 0.1.2 English dashboard](docs/preview.png)
+![OrbDesk 0.1.3 English dashboard](docs/preview.png)
 
 The progress ring follows the current task. Under it, the session counters show discovered quests, successfully claimed rewards and elapsed time. The queue lists tasks from Discord, and recent events show connection updates and results without opening the full journal.
 
@@ -76,7 +76,7 @@ The app looks for a running Discord process first, then checks installed Stable,
 
 ## Requirements
 
-**Vencord is not required.** Version 0.1.2 fixes module discovery on stock Discord when several bundled runtimes share the same chunk queue. Earlier builds could inspect only the last runtime and report missing modules even after Discord had finished loading.
+**Vencord is not required.** Version 0.1.3 fixes module discovery on stock Discord when several bundled runtimes share the same chunk queue. Earlier builds could inspect only the last runtime and report missing modules even after Discord had finished loading.
 
 - Windows x64.
 - An installed Discord desktop client and a signed-in account.
@@ -85,7 +85,7 @@ The app looks for a running Discord process first, then checks installed Stable,
 
 ## Quick start
 
-1. Download `OrbDesk-0.1.2-Windows-x64.zip` from the [latest release](https://github.com/Lengader/OrbDesk/releases/latest).
+1. Download `OrbDesk-0.1.3-Windows-x64.zip` from the [latest release](https://github.com/Lengader/OrbDesk/releases/latest).
 2. Extract the entire archive into a separate folder.
 3. Open the Discord desktop app and sign in.
 4. Launch `OrbDesk.exe` and click **Start**.
@@ -128,7 +128,7 @@ The client needs a local debugging connection. If OrbDesk cannot reuse one, it r
 
 ### It is still waiting for modules or sign-in. What should I do?
 
-Use version 0.1.2 or newer first, which fixes the stock-client module lookup. Check whether Discord has reached your account's main screen and whether the network connection works. During startup OrbDesk retries automatically. If its waiting period expires, the main dashboard displays an error. Copy the journal when reporting the issue.
+Use version 0.1.3 or newer first, which fixes the stock-client module lookup. Check whether Discord has reached your account's main screen and whether the network connection works. During startup OrbDesk retries automatically. If its waiting period expires, the main dashboard displays an error. Copy the journal when reporting the issue.
 
 ### A quest stays at zero. Is the app frozen?
 
@@ -173,7 +173,7 @@ npm test
 npm run build
 ```
 
-The application folder will be created at `dist/OrbDesk-0.1.2`. The build also writes `dist/SHA256SUMS.txt` with hashes for packaged files. Distribute the complete application folder.
+The application folder will be created at `dist/OrbDesk-0.1.3`. The build also writes `dist/SHA256SUMS.txt` with hashes for packaged files. Distribute the complete application folder.
 
 The app uses Electron 45.5.0 and Node.js's built-in WebSocket implementation. It connects to the client through a local debugging port on `127.0.0.1`. No additional networking libraries are required at runtime.
 
@@ -182,3 +182,13 @@ The checks cover engine startup, delayed modules and sign-in, reload recovery an
 ## Feedback
 
 When opening an [issue](https://github.com/Lengader/OrbDesk/issues), include your OrbDesk version, Discord client channel and the error text from the journal. Do not post tokens, private messages or account details.
+
+## Custom Discord installations
+
+Open **⚙ Settings → Choose Discord.exe** and select Discord.exe, DiscordPTB.exe or DiscordCanary.exe from your installation. The path is saved for later sessions. Select the actual client executable, not Update.exe. If it is inside an app-* directory, OrbDesk looks for the latest sibling version after updates. **Use auto-detection** clears this override. Stop an active session before changing the path.
+
+The GitHub button in the title bar opens this repository. To report a problem, use the [bug report form](https://github.com/Lengader/OrbDesk/issues/new/choose).
+
+## License
+
+[MIT](LICENSE) · Copyright © 2026 Lengader.

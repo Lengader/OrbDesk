@@ -1,5 +1,7 @@
 const t = OrbI18n.t;
 let lastView = { phase: "idle" };
+let currentSettings = { discordPath: null };
+function renderSettings(value = currentSettings) { currentSettings = value; element("discord-path").textContent = value.discordPath || t("Автоматический поиск"); }
 let selectedPanel = "overview";
 const element = id => document.getElementById(id);
 let sessionStart = null;
@@ -11,6 +13,8 @@ function render(view) {
   lastView = view;
   const connecting = view.phase === "connecting";
   const busy = connecting || view.phase === "running";
+  element("pick-discord").disabled = busy;
+  element("auto-discord").disabled = busy;
   if (view.startedAt && view.startedAt !== sessionStart) { sessionStart = view.startedAt; sessionEnded = null; }
   if (!busy && sessionStart && !sessionEnded) sessionEnded = Date.now();
   element("state").textContent = t(labels[view.phase] || view.phase);
@@ -79,10 +83,20 @@ function selectPanel(selected) {
   for (const item of document.querySelectorAll(".nav")) item.classList.toggle("active", item.dataset.panel === selected);
   element("heading").textContent = t(selected === "journal" ? "Журнал событий" : "Квесты Discord");
 }
+element("github").addEventListener("click", action(() => window.desk.github()));
+async function choosePath(callback) {
+  element("path-error").textContent = "";
+  try { renderSettings(await callback()); }
+  catch (error) { element("path-error").textContent = t(error.message); }
+}
+element("pick-discord").addEventListener("click", () => choosePath(() => window.desk.pickDiscord()));
+element("auto-discord").addEventListener("click", () => choosePath(() => window.desk.autoDiscord()));
+window.desk.settings().then(renderSettings).catch(error => appendLog({ time: Date.now(), level: "error", message: error.message }));
 element("settings").addEventListener("click", () => element("settings-dialog").showModal());
 element("close-settings").addEventListener("click", () => element("settings-dialog").close());
 element("language-select").addEventListener("change", event => {
   OrbI18n.setLanguage(event.target.value);
+  renderSettings();
   render(lastView);
   renderLogs();
   selectPanel(selectedPanel);

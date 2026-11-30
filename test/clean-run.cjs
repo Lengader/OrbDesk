@@ -215,3 +215,38 @@ test("stock Discord uses every runtime and ignores synthetic proxy methods", asy
   assert(!events.some(event => event.view?.phase === "error"));
   assert.equal(syntheticReads, 0);
 });
+
+test("custom Discord path supports spaces and tracks the latest app folder", async () => {
+  const os = require("node:os");
+  const { validExecutable, resolveSelected } = require("../src/discord-path.cjs");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "orbdesk-path-"));
+  const install = path.join(directory, "Другая папка с пробелами");
+  for (const version of ["app-1.0.9", "app-1.0.10"]) {
+    fs.mkdirSync(path.join(install, version), { recursive: true });
+    fs.writeFileSync(path.join(install, version, "Discord.exe"), "fixture");
+  }
+  assert.equal(await resolveSelected(path.join(install, "app-1.0.8", "Discord.exe")), path.join(install, "app-1.0.10", "Discord.exe"));
+  assert.equal(await validExecutable(path.join(install, "app-1.0.9")), false);
+  assert.equal(await resolveSelected("Discord.exe"), null);
+  assert.equal(await resolveSelected(path.join(install, "Update.exe")), null);
+  const direct = path.join(install, "DiscordCanary.exe");
+  fs.writeFileSync(direct, "fixture");
+  assert.equal(await resolveSelected(direct), direct);
+  assert.equal(await resolveSelected(path.join(directory, "missing", "Discord.exe")), null);
+});
+
+test("saved custom installation takes priority over automatic process detection", async () => {
+  const os = require("node:os");
+  const { resolveSelected } = require("../src/discord-path.cjs");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "orbdesk-selected-"));
+  const candidate = path.join(directory, "Discord.exe");
+  fs.writeFileSync(candidate, "fixture");
+  const main = fs.readFileSync(path.join(root, "src/main.cjs"), "utf8");
+  const start = main.indexOf("async function settings()");
+  const end = main.indexOf("function freePort()", start);
+  const sandbox = { fs: fs.promises, path, resolveSelected, app: { getPath: () => directory }, run: () => { throw new Error("Automatic detection must not run"); } };
+  vm.runInNewContext(main.slice(start, end) + "\nglobalThis.save = saveDiscordPath; globalThis.resolve = executable;", sandbox);
+  await sandbox.save(candidate);
+  assert.equal(await sandbox.resolve(), candidate);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(directory, "settings.json"), "utf8")).discordPath, candidate);
+});

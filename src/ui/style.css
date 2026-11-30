@@ -126,3 +126,12 @@ dialog button { margin-top: 15px; }
 @keyframes pulse { 50% { opacity: .4; } }
 @media (max-width: 920px) { main { padding: 23px; } .hero { padding: 25px; gap: 22px; } .progress-ring { width: 129px; height: 129px; flex-basis: 129px; } .hero h2 { font-size: 23px; } .metrics > div { padding: 15px; } }
 @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+
+.window-actions .github-button { display: flex; width: auto; align-items: center; gap: 7px; padding: 0 12px; font-size: 11px; border: 1px solid var(--border); border-radius: 7px; margin-right: 8px; }
+.github-button svg { width: 16px; height: 16px; }
+#discord-path { display: block; overflow-wrap: anywhere; padding: 12px; background: #0c101a; border: 1px solid var(--border); border-radius: 8px; font-size: 11px; }
+.path-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.path-actions button { font-size: 11px; padding: 10px; }
+#path-error { color: #f3a2b0; }
+#settings-dialog { max-height: 85vh; overflow: auto; }
+#settings-dialog hr { border: 0; border-top: 1px solid var(--border); margin-top: 24px; }

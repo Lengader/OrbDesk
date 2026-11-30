@@ -1,10 +1,11 @@
-const { app, BrowserWindow, ipcMain, clipboard } = require("electron");
+const { app, BrowserWindow, ipcMain, clipboard, dialog, shell } = require("electron");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const net = require("node:net");
 const { execFile, spawn } = require("node:child_process");
 const { promisify } = require("node:util");
 const run = promisify(execFile);
+const { validExecutable, resolveSelected } = require("./discord-path.cjs");
 const system = path.join(process.env.SystemRoot || "C:\\Windows", "System32");
 
 let window;
@@ -47,7 +48,22 @@ async function targets(port) {
   } catch { return null; }
 }
 
+async function settings() {
+  try { const saved = JSON.parse(await fs.readFile(path.join(app.getPath("userData"), "settings.json"), "utf8")); return { discordPath: typeof saved.discordPath === "string" ? saved.discordPath : null }; }
+  catch { return { discordPath: null }; }
+}
+async function saveDiscordPath(discordPath) {
+  await fs.mkdir(app.getPath("userData"), { recursive: true });
+  await fs.writeFile(path.join(app.getPath("userData"), "settings.json"), JSON.stringify({ discordPath }));
+  return { discordPath };
+}
 async function executable() {
+  const chosen = (await settings()).discordPath;
+  if (chosen) {
+    const resolved = await resolveSelected(chosen);
+    if (resolved) return resolved;
+    throw new Error("Выбранный Discord недоступен. Укажи файл заново в настройках или включи автоматический поиск.");
+  }
   const powershell = path.join(system, "WindowsPowerShell", "v1.0", "powershell.exe");
   try {
     const result = await run(powershell, ["-NoProfile", "-NonInteractive", "-Command",
@@ -226,7 +242,7 @@ async function start() {
     const remembered = path.join(app.getPath("userData"), "port.json");
     let port = 9222;
     try { port = JSON.parse(await fs.readFile(remembered, "utf8")).port; } catch { /* First run. */ }
-    let target = await targets(port);
+    let target = (await settings()).discordPath ? null : await targets(port);
     if (cancelled()) return;
     if (!target) {
       const binary = await executable();
@@ -270,6 +286,20 @@ function handle(channel, callback) {
   });
 }
 handle("desk:snapshot", () => ({ view, messages, version: require("../package.json").version }));
+handle("desk:settings", () => settings());
+handle("desk:pick-discord", async () => {
+  if (["connecting", "running"].includes(view.phase)) throw new Error("Останови сеанс перед изменением пути Discord.");
+  const selected = await dialog.showOpenDialog(window, { title: "Select Discord.exe", properties: ["openFile"], filters: [{ name: "Discord executable", extensions: ["exe"] }] });
+  if (selected.canceled || !selected.filePaths.length) return settings();
+  const candidate = selected.filePaths[0];
+  if (!await validExecutable(candidate)) throw new Error("Выбери Discord.exe, DiscordPTB.exe или DiscordCanary.exe.");
+  return saveDiscordPath(candidate);
+});
+handle("desk:auto-discord", () => {
+  if (["connecting", "running"].includes(view.phase)) throw new Error("Останови сеанс перед изменением пути Discord.");
+  return saveDiscordPath(null);
+});
+handle("desk:github", () => shell.openExternal("https://github.com/Lengader/OrbDesk"));
 handle("desk:start", () => {
   if (!starting) starting = start().finally(() => { starting = null; });
 });

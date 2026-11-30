@@ -1,6 +1,10 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("desk", {
+  settings: () => ipcRenderer.invoke("desk:settings"),
+  pickDiscord: () => ipcRenderer.invoke("desk:pick-discord"),
+  autoDiscord: () => ipcRenderer.invoke("desk:auto-discord"),
+  github: () => ipcRenderer.invoke("desk:github"),
   snapshot: () => ipcRenderer.invoke("desk:snapshot"),
   start: () => ipcRenderer.invoke("desk:start"),
   stop: () => ipcRenderer.invoke("desk:stop"),
