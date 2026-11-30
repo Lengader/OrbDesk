@@ -27,25 +27,44 @@
     async function locateModules() {
       const webpack = window.Vencord?.Webpack;
       const common = webpack?.Common || {};
-      let loader;
+      const loaders = [];
       if (typeof webpackChunkdiscord_app !== "undefined") {
-        webpackChunkdiscord_app.push([[Symbol()], {}, require => { loader = require; }]);
+        webpackChunkdiscord_app.push([[Symbol()], {}, require => { loaders.push(require); }]);
         webpackChunkdiscord_app.pop();
       }
       const exports = [];
-      for (const module of Object.values(webpack?.cache || loader?.c || {})) {
+      const seen = new Set();
+      function collect(value, runtime) {
+        if (!value || !["object", "function"].includes(typeof value) || seen.has(value)) return;
+        seen.add(value);
+        exports.push(value);
+        if (runtime?.aE) {
+          try { collect(value[runtime.aE], runtime); } catch {}
+        }
+        for (const key of Object.keys(value)) {
+          try { const item = value[key]; if (item && ["object", "function"].includes(typeof item) && !seen.has(item)) { seen.add(item); exports.push(item); } } catch {}
+        }
+      }
+      const caches = [{ cache: webpack?.cache }].concat(loaders.map(runtime => ({ cache: runtime.c, runtime })));
+      for (const { cache, runtime } of caches) {
+        for (const module of Object.values(cache || {})) {
+          try { collect(module.exports, runtime); } catch {}
+        }
+      }
+      function hasMethod(value, method) {
         try {
-          const value = module.exports;
-          exports.push(value);
-          for (const key of Object.keys(value || {})) {
-            try { exports.push(value[key]); } catch { /* Skip unavailable lazy exports. */ }
+          for (let owner = value, depth = 0; owner && depth < 12; owner = Object.getPrototypeOf(owner), depth++) {
+            const descriptor = Object.getOwnPropertyDescriptor(owner, method);
+            if (descriptor) return typeof descriptor.value === "function" || (typeof descriptor.get === "function" && typeof value[method] === "function");
           }
-        } catch { /* Skip unavailable modules. */ }
+        } catch {}
+        return false;
       }
       function find(name, methods) {
         const matches = value => {
           try {
-            return value && methods.every(method => typeof value[method] === "function") &&
+            return value && !(hasMethod(value, "getQuest") && hasMethod(value, "getRunningGames")) &&
+              methods.every(method => hasMethod(value, method)) &&
               (name !== "QuestsStore" || typeof value.quests?.values === "function");
           }
           catch { return false; }
@@ -58,21 +77,18 @@
         return exports.find(matches);
       }
       const quests = find("QuestsStore", ["getQuest"]);
-      const dispatcher = find("FluxDispatcher", ["dispatch", "subscribe", "unsubscribe"]);
+      const dispatcher = quests?._dispatcher || find("FluxDispatcher", ["dispatch", "subscribe", "unsubscribe"]);
       const games = find("RunningGameStore", ["getRunningGames", "getGameForPID"]);
       const streaming = find("ApplicationStreamingStore", ["getStreamerActiveStreamMetadata"]);
       const channels = find("ChannelStore", ["getSortedPrivateChannels"]);
       const guildChannels = find("GuildChannelStore", ["getAllGuilds"]);
-      let api = common.RestAPI || identifiedApi;
-      if (!api && quests && dispatcher) {
-        for (const candidate of exports) {
-          try {
-            if (typeof candidate?.get !== "function" || typeof candidate?.post !== "function") continue;
-            const response = await candidate.get({ url: "/users/@me" });
-            if (response?.status === 200 && typeof response.body?.id === "string") { api = candidate; break; }
-          } catch { /* Try the next HTTP client. */ }
-        }
-      }
+      const api = common.RestAPI || identifiedApi || exports.find(candidate => {
+        try {
+          const methods = ["get", "post", "put", "patch", "del"];
+          const keys = Object.keys(candidate);
+          return keys.length === methods.length && keys.every(key => methods.includes(key)) && methods.every(method => hasMethod(candidate, method));
+        } catch { return false; }
+      });
       const missing = [];
       if (!api) missing.push("HTTP API");
       if (!quests?.quests?.values) missing.push("хранилище квестов (getQuest)");

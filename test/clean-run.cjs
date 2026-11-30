@@ -186,3 +186,32 @@ for (const lookup of ["shape", "cache"]) {
     assert(!events.some(event => event.view?.phase === "error"));
   });
 }
+
+test("stock Discord uses every runtime and ignores synthetic proxy methods", async () => {
+  const events = [];
+  let syntheticReads = 0;
+  const fake = new Proxy({}, { get(_target, property) { if (typeof property === "string") syntheticReads++; return () => {}; } });
+  const dispatcher = { dispatch() {}, subscribe() {}, unsubscribe() {} };
+  const store = { quests: new Map(), getQuest() {}, _dispatcher: dispatcher };
+  const api = Object.fromEntries(["get", "post", "put", "patch", "del"].map(key => [key, () => { throw new Error("Unexpected request"); }]));
+  const asyncExports = Symbol("rspack exports");
+  const promise = Promise.resolve();
+  promise[asyncExports] = { store, dispatcher, api };
+  const runtimes = [
+    { c: { proxy: { exports: fake }, main: { exports: promise } }, aE: asyncExports },
+    { c: {} }, { c: {} }, { c: { bootstrap: { exports: {} } } }
+  ];
+  const chunk = [];
+  chunk.push = entry => { for (const runtime of runtimes) entry[2](runtime); return 1; };
+  const sandbox = {
+    window: {}, webpackChunkdiscord_app: chunk, setTimeout,
+    console: { log(value) {
+      const event = JSON.parse(value.slice(14)); events.push(event);
+      if (event.view?.quests) sandbox.window.__orbDeskEngine.stop();
+    } }
+  };
+  await vm.runInNewContext(engine, sandbox);
+  assert(events.some(event => event.view?.phase === "running"));
+  assert(!events.some(event => event.view?.phase === "error"));
+  assert.equal(syntheticReads, 0);
+});

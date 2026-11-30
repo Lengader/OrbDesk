@@ -18,7 +18,7 @@ app.on("browser-window-created", (_event, window) => {
           select.value = value;
           select.dispatchEvent(new Event("change", { bubbles: true }));
         };
-        check(snapshot.version === "0.1.1", "Version");
+        check(snapshot.version === "0.1.2", "Version");
         check(typeof require === "undefined", "Node isolation");
         check(document.documentElement.lang === "en", "English by default");
         check(document.getElementById("start").textContent.includes("Start"), "English start control");
